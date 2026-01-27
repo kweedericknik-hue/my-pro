@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registry | Bible Way Mission</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { 
+            --primary-blue: #1e40af; 
+            --accent-blue: #3498db; 
+            --edit-orange: #f59e0b; 
+            --success-green: #10b981;
+            --finance-emerald: #059669;
+            --dashboard-navy: #0f172a; 
+        }
+        
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 25px; }
+        .header-title-area h1 { color: var(--primary-blue); margin: 0; font-size: 1.5rem; font-weight: 800; }
+        .live-clock { background: var(--dashboard-navy); color: #00ff88; padding: 6px 12px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; }
+        
+        .search-container { margin-bottom: 20px; position: relative; }
+        .search-input { width: 100%; padding: 12px 40px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+
+        .table-wrapper { border-radius: 8px; border: 1px solid #e2e8f0; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th { background-color: #f8fafc; color: #64748b; text-align: left; padding: 15px; font-size: 0.75rem; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; }
+        
+        .avatar { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; }
+        .name-wrapper { display: flex; align-items: center; gap: 12px; }
+        .student-name-cell { color: var(--primary-blue); font-weight: 700; }
+        
+        .id-badge { background: #f1f5f9; padding: 4px 8px; border-radius: 4px; font-family: monospace; font-weight: 600; }
+        .status-tag { padding: 3px 8px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+        .status-confirmed { background: #dcfce7; color: #166534; }
+        .status-pending { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+        .action-cell { display: flex; gap: 5px; }
+        .action-btn { cursor: pointer; padding: 6px; border-radius: 6px; border: 1px solid #e2e8f0; background: white; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+        .action-btn:hover { background: #f8fafc; }
+        
+        /* New Button Styles */
+        .confirm-btn:hover { border-color: var(--success-green); color: var(--success-green); }
+        .pending-btn:hover { border-color: #64748b; color: #64748b; }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+        .modal-content { background: white; margin: 5% auto; padding: 30px; width: 90%; max-width: 550px; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); max-height: 85vh; overflow-y: auto; }
+        
+        .receipt-card { border: 2px dashed #cbd5e1; padding: 20px; background: #fff; color: #334155; }
+        .receipt-header { text-align: center; border-bottom: 1px solid #e2e8f0; margin-bottom: 15px; padding-bottom: 10px; }
+        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+        .receipt-val { font-weight: 700; color: var(--dashboard-navy); }
+
+        .edit-form label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #64748b; }
+        .edit-form input, .edit-form select { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; background: #fff; }
+        
+        .input-draft { background: #f8fafc !important; color: #94a3b8 !important; border-style: dashed !important; cursor: not-allowed; }
+
+        .btn { padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; border: none; transition: 0.3s; }
+        .btn-dash { background: var(--dashboard-navy); color: white; text-decoration: none; font-size: 0.8rem; padding: 8px 15px; border-radius: 6px; }
+        .btn-save { background: var(--primary-blue); color: white; width: 100%; margin-top: 10px; }
+
+        .signature-area { margin-top: 30px; border-top: 1px solid #334155; padding-top: 10px; text-align: center; font-size: 0.8rem; font-style: italic; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #receiptModal, #receiptModal * { visibility: visible; }
+            #receiptModal { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="header-title-area">
+            <h1>Student Registry</h1>
+            <div id="clock" class="live-clock">Loading...</div>
+        </div>
+        <a href="index.html" class="btn-dash">Home</a>
+    </div>
+
+    <div class="search-container">
+        <i data-lucide="search" class="search-icon" style="width:16px"></i>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by name, ID, grade or status..." onkeyup="filterTable()">
+    </div>
+
+    <div class="table-wrapper">
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Student ID</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="receiptModal" class="modal">
+    <div class="modal-content" style="max-width: 450px;">
+        <div class="receipt-card" id="receiptContent">
+            <div class="receipt-header">
+   <h3 style="margin:0; color: var(--primary-blue)">Smaill E Williams,
+      Bible Way Mission School RIA Highway
+        VOA Community Paynesville City.
+          +231 777 123 / +231 888 456
+           Email:kweealex.gmail.com
+                </h3>
+            </div>
+            <div class="receipt-row"><span>Date:</span> <span class="receipt-val" id="rDate"></span></div>
+            <div class="receipt-row"><span>Student:</span> <span class="receipt-val" id="rName"></span></div>
+            <div class="receipt-row"><span>Grade:</span> <span class="receipt-val" id="rGrade"></span></div>
+            <div class="receipt-row"><span>Installment:</span> <span class="receipt-val" id="rInst"></span></div>
+            <div class="receipt-row"><span>Method:</span> <span class="receipt-val" id="rMethod"></span></div>
+            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 15px 0;">
+            <div class="receipt-row"><span>Total Amount Paid:</span> <span class="receipt-val" id="rPaid"></span></div>
+            <div style="font-size: 0.75rem; margin-bottom: 10px; color: #64748b; background: #f8fafc; padding: 5px; border-radius: 4px;">
+                <i>In Words: <span id="rWords" style="font-weight: bold; color: #1e293b;"></span></i>
+            </div>
+            <div class="receipt-row"><span>Balance:</span> <span class="receipt-val" id="rBalance" style="color: #ef4444;"></span></div>
+            
+            <div class="signature-area">
+                <p>Authorized Signatur Registrar</p>
+                <p style="font-size: 0.6rem; color: #94a3b8;"></p>
+            </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:20px;" class="no-print">
+            <button class="btn" style="background:#e2e8f0; flex:1" onclick="closeModal('receiptModal')">Close</button>
+            <button class="btn" style="background:var(--finance-emerald); color:white; flex:1" onclick="window.print()">Print Receipt</button>
+        </div>
+    </div>
+</div>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalTitle" style="margin-top:0; color: var(--primary-blue)">Update Finance Record</h2>
+        <form id="editForm" class="edit-form">
+            <input type="hidden" id="editIndex">
+            
+            <label>Full Name (Draft)</label>
+            <input type="text" id="editName" class="input-draft" readonly>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label>Student ID (Draft)</label>
+                    <input type="text" id="editID" class="input-draft" readonly>
+                </div>
+                <div>
+                    <label>Grade (Draft)</label>
+                    <input type="text" id="editGrade" class="input-draft" readonly>
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 10px 0 20px 0;">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label>Payment Installment</label>
+                    <select id="editInstallment">
+                        <option value="First Installment">First Installment</option>
+                        <option value="Second Installment">Second Installment</option>
+                        <option value="Third Installment">Third Installment</option>
+                        <option value="Full Payment">Full Payment</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Payment Type</label>
+                    <select id="editPaymentType">
+                        <option value="Cash">Cash</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Check">Check</option>
+                        <option value="Mobile Money">Mobile Money</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label>Amount Paid ($)</label>
+                    <input type="number" id="editPaid" placeholder="0.00" step="0.01" oninput="calculateBalance()">
+                </div>
+                <div>
+                    <label>Generated Balance</label>
+                    <input type="number" id="editBalance" placeholder="0.00" step="0.01" readonly style="background: #fdf2f2; color: #b91c1c; font-weight: bold;">
+                </div>
+            </div>
+
+            <div id="modalActions" style="display:flex; gap:10px;">
+                <button type="button" class="btn" style="background:#e2e8f0; flex:1" onclick="closeModal('editModal')">Cancel</button>
+                <button type="submit" id="saveBtn" class="btn btn-save" style="flex:2">Update Record</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const TOTAL_TUITION = 1000;
+
+    window.onload = function() {
+        displayStudents();
+        lucide.createIcons();
+        setInterval(() => {
+            const clock = document.getElementById('clock');
+            if(clock) clock.innerText = new Date().toLocaleString();
+        }, 1000);
+    };
+
+    function calculateBalance() {
+        const paid = document.getElementById("editPaid").value || 0;
+        const balance = TOTAL_TUITION - paid;
+        document.getElementById("editBalance").value = balance.toFixed(2);
+    }
+
+    function numberToWords(num) {
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+        const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+        
+        if (num == 0) return "Zero";
+        
+        let words = "";
+        let n = Math.floor(num);
+        if (n >= 1000) {
+            words += ones[Math.floor(n / 1000)] + " Thousand ";
+            n %= 1000;
+        }
+        if (n >= 100) {
+            words += ones[Math.floor(n / 100)] + " Hundred ";
+            n %= 100;
+        }
+        if (n >= 20) {
+            words += tens[Math.floor(n / 10)] + " ";
+            n %= 10;
+        } else if (n >= 10) {
+            words += teens[n - 10] + " ";
+            n = 0;
+        }
+        if (n > 0) {
+            words += ones[n] + " ";
+        }
+        return words.trim() + " Dollars Only";
+    }
+
+    function displayStudents() {
+        const tableBody = document.getElementById("tableBody");
+        const students = JSON.parse(localStorage.getItem("students")) || [];
+        tableBody.innerHTML = "";
+
+        students.forEach((student, index) => {
+            const photoUrl = student.photo || `https://ui-avatars.com/api/?name=${student.fullName}&background=random`;
+            const statusLabel = student.status || 'Pending';
+            const statusClass = statusLabel === 'Confirmed' ? 'status-confirmed' : 'status-pending';
+            
+            tableBody.innerHTML += `
+                <tr>
+                    <td>
+                        <div class="name-wrapper">
+                            <img src="${photoUrl}" class="avatar" alt="">
+                            <span class="student-name-cell">${student.fullName}</span>
+                        </div>
+                    </td>
+                    <td><span class="id-badge">${student.id || 'N/A'}</span></td>
+                    <td><b>${student.grade}</b></td>
+                    <td><span class="status-tag ${statusClass}">${statusLabel}</span></td>
+                    <td align="right">
+                        <div class="action-cell" style="justify-content: flex-end;">
+                            <button class="action-btn confirm-btn" title="Confirm Student" onclick="updateStatus(${index}, 'Confirmed')"><i data-lucide="check-circle" style="width:14px"></i></button>
+                            <button class="action-btn pending-btn" title="Set to Pending" onclick="updateStatus(${index}, 'Pending')"><i data-lucide="clock" style="width:14px"></i></button>
+                            <button class="action-btn receipt-btn" title="Financial Receipt" onclick="printReceipt(${index})"><i data-lucide="banknote" style="width:14px"></i></button>
+                            <button class="action-btn edit-btn" title="Edit Finance" onclick="openEditModal(${index})"><i data-lucide="edit-2" style="width:14px"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+        });
+        lucide.createIcons();
+    }
+
+    function updateStatus(index, newStatus) {
+        let students = JSON.parse(localStorage.getItem("students"));
+        students[index].status = newStatus;
+        localStorage.setItem("students", JSON.stringify(students));
+        displayStudents();
+    }
+
+    function printReceipt(index) {
+        const students = JSON.parse(localStorage.getItem("students"));
+        const s = students[index];
+        
+        document.getElementById("rDate").innerText = new Date().toLocaleDateString();
+        document.getElementById("rName").innerText = s.fullName;
+        document.getElementById("rGrade").innerText = s.grade;
+        document.getElementById("rInst").innerText = s.installment || 'First Installment';
+        document.getElementById("rMethod").innerText = s.paymentType || 'Cash';
+        document.getElementById("rPaid").innerText = s.paid ? "$" + parseFloat(s.paid).toFixed(2) : "$0.00";
+        document.getElementById("rWords").innerText = numberToWords(s.paid || 0);
+        document.getElementById("rBalance").innerText = s.balance ? "$" + parseFloat(s.balance).toFixed(2) : "$0.00";
+
+        document.getElementById("receiptModal").style.display = "block";
+    }
+
+    function openEditModal(index) {
+        const students = JSON.parse(localStorage.getItem("students"));
+        const s = students[index];
+        
+        document.getElementById("editIndex").value = index;
+        document.getElementById("editName").value = s.fullName || "";
+        document.getElementById("editID").value = s.id || "";
+        document.getElementById("editGrade").value = s.grade || "";
+        document.getElementById("editInstallment").value = s.installment || "First Installment";
+        document.getElementById("editPaymentType").value = s.paymentType || "Cash";
+        document.getElementById("editPaid").value = s.paid || "";
+        document.getElementById("editBalance").value = s.balance || "";
+        
+        document.getElementById("editModal").style.display = "block";
+    }
+
+    document.getElementById("editForm").onsubmit = function(e) {
+        e.preventDefault();
+        const index = document.getElementById("editIndex").value;
+        let students = JSON.parse(localStorage.getItem("students"));
+        
+        students[index].installment = document.getElementById("editInstallment").value;
+        students[index].paymentType = document.getElementById("editPaymentType").value;
+        students[index].paid = document.getElementById("editPaid").value;
+        students[index].balance = document.getElementById("editBalance").value;
+
+        localStorage.setItem("students", JSON.stringify(students));
+        closeModal('editModal');
+        displayStudents();
+    };
+
+    function filterTable() {
+        const input = document.getElementById("searchInput").value.toLowerCase();
+        const rows = document.getElementById("tableBody").getElementsByTagName("tr");
+        for (let row of rows) {
+            row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+        }
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+</script>
+
+</body>
+</html>

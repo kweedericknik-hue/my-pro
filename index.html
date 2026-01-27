@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dericknikwee | Administration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --accent: #3b82f6;
+            --bg: #788797;
+            --card: #1d2f42;
+            --text: #6d5555f1;
+            --muted: #9dacc2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #c9acac;
+            --dark-blue: #1e3a8a; /* Added for the chart */
+        }
+
+        * { box-sizing: border-box; font-family: "Inter", "Segoe UI", sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); }
+
+        .app { display: flex; min-height: 100vh; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            color: white;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 { font-size: 20px; margin-bottom: 40px; color: var(--accent); letter-spacing: 1px; }
+        .sidebar-nav { flex-grow: 1; }
+        
+        .sidebar a {
+            display: flex; 
+            align-items: center; 
+            color: #94a3b8; 
+            text-decoration: none;
+            padding: 12px 15px; 
+            border-radius: 8px; 
+            margin-bottom: 8px; 
+            transition: 0.2s;
+            gap: 12px;
+        }
+        
+        .sidebar a i { width: 18px; height: 18px; stroke-width: 2px; }
+        .sidebar a:hover { background: rgba(255,255,255,0.05); color: white; }
+        .sidebar a.active { background: var(--primary); color: white; }
+        
+        .sidebar-footer { border-top: 1px solid #1e293b; padding-top: 20px; }
+
+        /* MAIN CONTENT */
+        .main { flex: 1; display: flex; flex-direction: column; }
+        
+        header { 
+            background: white; 
+            padding: 15px 40px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .header-left h1 { margin: 0; font-size: 22px; font-weight: 600; }
+        
+        .header-right { 
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background cubic-bezier(0.215, 0.610, 0.355, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+        }
+
+        .notification-bell:hover { background: #f1f4f9; color: var(--primary); }
+
+        .bell-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 5px;
+            border-radius: 10px;
+            border: 2px solid white;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .container { padding: 30px 40px; }
+
+        /* KPI CARDS */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s;
+        }
+        .card h3 { margin: 0; font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+        .card span { display: block; margin-top: 10px; font-size: 28px; font-weight: 800; color: var(--primary); }
+        
+        .card.alert-active span { color: var(--danger); }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 25px;
+        }
+
+        .panel {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .panel h2 { margin-top: 0; margin-bottom: 20px; font-size: 16px; font-weight: 600; color: var(--text); border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
+
+        /* QUICK ACTIONS */
+        .action-list { display: flex; flex-direction: column; gap: 10px; }
+        .btn-action {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+        }
+        .btn-action:hover { background: #eff6ff; border-color: var(--accent); color: var(--primary); }
+
+        /* ACTIVITY TABLE */
+        .activity-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .activity-table th { text-align: left; padding: 12px; color: var(--muted); font-weight: 500; border-bottom: 1px solid #f1f5f9; }
+        .activity-table td { padding: 12px; border-bottom: 1px solid #f8fafc; }
+        .status { padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+        .status.success { background: #d1fae5; color: #065f46; }
+        .status.danger { background: #fee2e2; color: #991b1b; }
+
+        .activity-scroll-area { max-height: 200px; overflow-y: auto; }
+
+        .btn-memo {
+            flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .btn-send { background: var(--primary); color: white; border: none; }
+
+        .chart-container {
+            width: 100%;
+            height: 250px;
+            position: relative;
+        }
+
+        @media (max-width: 1024px) { 
+            .admin-grid, .analytics-grid { grid-template-columns: 1fr; } 
+            .cards { grid-template-columns: 1fr 1fr; } 
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <aside class="sidebar">
+        <h2>DERICKNIKWEE</h2>
+        <nav class="sidebar-nav">
+            <a href="#"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a>
+            <a href="#" class="active"><i data-lucide="shield-check"></i> <span>Administration</span></a>
+            <a href="reginfo.html"><i data-lucide="user-plus"></i> <span>Registration</span></a>
+            <a href="Fina.html"><i data-lucide="wallet"></i> <span>Finance Dept</span></a>
+            <a href="Sta.html"><i data-lucide="users"></i> <span>Staff Directory</span></a>
+            <a href="Dean of Student.html"><i data-lucide="graduation-cap"></i> <span>Dean of Student</span></a>
+            <a href="#"><i data-lucide="fingerprint"></i> <span>Role Management</span></a>
+            <a href="student.html"><i data-lucide="heart-handshake"></i> <span>Student Services</span></a>
+            <a href="#"><i data-lucide="trash-2"></i> <span>Recycle Bin</span></a>
+            <a href="user.html"><i data-lucide="user-cog"></i> <span>User Management</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="#"><i data-lucide="settings"></i> <span>Settings</span></a>
+            <a href="login.html" style="color: #f87171;"><i data-lucide="log-out"></i> <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header>
+            <div class="header-left">
+                <h1 id="greeting">Loading...</h1>
+            </div>
+            <div class="header-right">
+                <div class="notification-bell" onclick="toggleSecurityAlerts()">
+                    <i data-lucide="bell"></i>
+                    <span class="bell-badge" id="bellBadge">3</span>
+                </div>
+                <div id="clock" style="font-weight: 500; color: var(--muted); font-size: 14px;"></div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="cards">
+                <div class="card"><h3>Active Admins</h3><span>08</span></div>
+                <div class="card"><h3>System Uptime</h3><span>99.9%</span></div>
+                <div class="card"><h3>Pending Approvals</h3><span>14</span></div>
+                <div class="card alert-active" id="securityCard">
+                    <h3>Security Alerts</h3>
+                    <span id="alertCount">3</span>
+                </div>
+            </div>
+
+            <div class="admin-grid">
+                <div class="panel">
+                    <h2>Admin Quick Actions</h2>
+                    <div class="action-list">
+                        <button class="btn-action" onclick="location.href='staff.html'">
+                            <i data-lucide="user-plus" style="color: var(--accent);"></i> Add New Staff Member
+                        </button>
+                        <button class="btn-action" id="backupBtn" onclick="runBackup()">
+                            <i data-lucide="database" style="color: var(--warning);"></i> Backup System Database
+                        </button>
+                        <button class="btn-action" onclick="resetPassword()">
+                            <i data-lucide="key" style="color: var(--danger);"></i> Reset User Password
+                        </button>
+                        <button class="btn-action" onclick="viewLogs()">
+                            <i data-lucide="shield-alert" style="color: var(--primary);"></i> View Audit Logs
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>Recent System Activity</h2>
+                    <div class="activity-scroll-area">
+                        <table class="activity-table">
+                            <thead>
+                                <tr>
+                                    <th>Admin</th>
+                                    <th>Action</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activityBody">
+                                <tr>
+                                    <td><strong>System</strong></td>
+                                    <td>Unauthorized Login Attempt</td>
+                                    <td><span class="status danger">Blocked</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Admin John</strong></td>
+                                    <td>Updated Fee Structure</td>
+                                    <td><span class="status success">Completed</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="panel">
+                    <h2>System Distribution Analytics</h2>
+                    <div class="chart-container">
+                        <canvas id="adminPieChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>Quick Memo</h2>
+                    <textarea id="memoArea" style="width: 100%; height: 160px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; resize: none; font-size: 13px;" placeholder="Type administrative notes here..."></textarea>
+                    <div style="margin-top:10px;">
+                        <button class="btn-memo btn-send" onclick="sendMemo()">
+                            <i data-lucide="send" style="width: 16px;"></i> Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* 1. Dynamic Greeting & Clock */
+    function updateHeader() {
+        const now = new Date();
+        const hr = now.getHours();
+        const greet = hr < 12 ? "Good Morning" : hr < 18 ? "Good Afternoon" : "Good Evening";
+        document.getElementById("greeting").textContent = `Administration, ${greet} 👋`;
+        document.getElementById("clock").textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + " | " + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    }
+    setInterval(updateHeader, 1000); 
+    updateHeader();
+
+    /* 2. Security Logic */
+    let alerts = 3;
+
+    function toggleSecurityAlerts() {
+        if (alerts > 0) {
+            const confirmClear = confirm(`SECURITY ALERT SUMMARY:\n\n1. Blocked IP: 192.168.1.1\n2. Database Access: Outside normal hours\n3. Role Change: Unauthorized elevation\n\nClear these notifications?`);
+            if (confirmClear) {
+                alerts = 0;
+                updateAlertUI();
+                logActivity("Current Admin", "Cleared Security Notifications", "success");
+            }
+        } else {
+            alert("Security status: All clear.");
+        }
+    }
+
+    function updateAlertUI() {
+        const badge = document.getElementById('bellBadge');
+        const cardCount = document.getElementById('alertCount');
+        const card = document.getElementById('securityCard');
+        if(badge) badge.textContent = alerts;
+        if(cardCount) cardCount.textContent = alerts;
+        if (alerts === 0) {
+            if(badge) badge.style.display = 'none';
+            if(card) card.classList.remove('alert-active');
+            if(cardCount) cardCount.style.color = "var(--primary)";
+        }
+    }
+
+    function logActivity(admin, action, statusClass) {
+        const tbody = document.getElementById('activityBody');
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `<td><strong>${admin}</strong></td><td>${action}</td><td><span class="status ${statusClass}">${statusClass}</span></td>`;
+        tbody.insertBefore(newRow, tbody.firstChild);
+    }
+
+    function runBackup() { alert("System Backup initiated..."); logActivity("System", "Database Backup", "success"); }
+    function resetPassword() { const user = prompt("Enter username:"); if(user) logActivity("Admin", `Reset password for ${user}`, "success"); }
+    function sendMemo() { alert("Memo sent."); }
+
+    /* 3. REAL-TIME DATA COUNTER LOGIC */
+    let adminChart; // Global variable to hold the chart instance
+
+    function refreshDashboardData() {
+        // Fetch data from LocalStorage
+        const students = JSON.parse(localStorage.getItem('students')) || [];
+        const staff = JSON.parse(localStorage.getItem('dericknikwee_staff')) || [];
+        
+        // Calculate counts
+        // Assuming staff objects have a 'role' property. If not, we count total staff.
+        const adminCount = staff.filter(s => s.role && s.role.toLowerCase().includes('admin')).length || 8; 
+        const studentCount = students.length;
+        const staffCount = staff.length;
+
+        // Update Card Spans
+        const cardSpans = document.querySelectorAll('.card span');
+        const cardTitles = document.querySelectorAll('.card h3');
+
+        // Card 1: Active Admins
+        cardSpans[0].textContent = adminCount.toString().padStart(2, '0');
+        
+        // Card 2: Total Students (Replacing System Uptime)
+        cardTitles[1].textContent = "Total Students";
+        cardSpans[1].textContent = studentCount.toString().padStart(2, '0');
+        
+        // Card 3: Total Staff (Replacing Pending Approvals)
+        cardTitles[2].textContent = "Total Staff";
+        cardSpans[2].textContent = staffCount.toString().padStart(2, '0');
+
+        // Update Chart
+        updatePieChart(studentCount, staffCount, adminCount);
+    }
+
+    function updatePieChart(students, staff, admins) {
+        const ctx = document.getElementById('adminPieChart').getContext('2d');
+        
+        // If chart already exists, destroy it before creating a new one to prevent overlap
+        if (adminChart) {
+            adminChart.destroy();
+        }
+
+        adminChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ["Students", "Staff", "Admins"],
+                datasets: [{
+                    data: [students, staff, admins],
+                    backgroundColor: ["#1e3a8a", "#3b82f6", "#93c5fd"],
+                    hoverBackgroundColor: ["#172554", "#2563eb", "#bfdbfe"],
+                    borderWidth: 4,
+                    borderColor: "#ffffff",
+                    hoverOffset: 15
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false, 
+                cutout: '65%',
+                plugins: { 
+                    legend: { 
+                        display: true, 
+                        position: 'bottom',
+                        labels: { usePointStyle: true, padding: 20, font: { size: 12, weight: '600' } }
+                    } 
+                } 
+            }
+        });
+    }
+
+    // Initialize everything on load
+    window.onload = () => {
+        lucide.createIcons();
+        updateAlertUI();
+        refreshDashboardData();
+    };
+</script>
+
+</body>
+</html>

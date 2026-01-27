@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dericknikwee | 3D Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --accent: #60a5fa;
+            --bg-dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-white: #f8fafc;
+        }
+
+        * { box-sizing: border-box; font-family: "Inter", sans-serif; }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            overflow: hidden;
+            perspective: 1000px; /* Essential for 3D depth */
+        }
+
+        /* Animated Background Elements */
+        .bg-glow {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+            top: -100px;
+            right: -100px;
+            z-index: -1;
+        }
+
+        /* 3D Glass Card */
+        .login-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 420px;
+            padding: 50px 40px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            text-align: center;
+            transform: rotateX(5deg) rotateY(-5deg); /* Default 3D tilt */
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .login-card:hover {
+            transform: rotateX(0deg) rotateY(0deg) scale(1.02);
+        }
+
+        .brand h2 {
+            color: var(--text-white);
+            font-size: 28px;
+            margin: 0;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+
+        .brand p {
+            color: #94a3b8;
+            font-size: 14px;
+            margin: 10px 0 35px;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            color: #64748b;
+            width: 18px;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            padding: 14px 15px 14px 45px;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        /* 3D Button Effect */
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary), #2563eb);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.4);
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -5px rgba(37, 99, 235, 0.5);
+            filter: brightness(1.1);
+        }
+
+        .btn-login:active { transform: translateY(0); }
+
+        .footer-links {
+            margin-top: 30px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .footer-links a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Floating Light Streak */
+        .streak {
+            position: absolute;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            top: 20%;
+            animation: moveStreak 8s infinite linear;
+        }
+
+        @keyframes moveStreak {
+            0% { transform: translateY(0) translateX(-100%); }
+            100% { transform: translateY(500px) translateX(100%); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+    <div class="streak"></div>
+
+    <div class="login-card">
+        <div class="brand">
+            <h2>DERICKNIKWEE</h2>
+            <p>Secure Admin Access</p>
+        </div>
+
+        <form action="index.html">
+            <div class="form-group">
+                <label>System Identifier</label>
+                <div class="input-wrapper">
+                    <i data-lucide="user"></i>
+                    <input type="text" placeholder="Enter Username" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Security Key</label>
+                <div class="input-wrapper">
+                    <i data-lucide="shield-check"></i>
+                    <input type="password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">
+                <span>AUTHENTICATE</span>
+                <i data-lucide="cpu" style="width: 18px;"></i>
+            </button>
+        </form>
+
+        <div class="footer-links">
+            <a href="#">Forgot Credentials?</a>
+            <p style="margin-top: 15px;">v2.0.4 Terminal Secured</p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Optional: Mouse tracking 3D effect
+        const card = document.querySelector('.login-card');
+        document.addEventListener('mousemove', (e) => {
+            let xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+            let yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        // Reset on mouse leave
+        document.addEventListener('mouseleave', () => {
+            card.style.transform = `rotateY(-5deg) rotateX(5deg)`;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Progress Report | Bible Way Mission</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary-navy: #1e293b;
+            --accent-blue: #2563eb;
+            --success-green: #059669;
+            --border-color: #e2e8f0;
+            --bg-overlay: rgba(248, 250, 252, 0.95);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 40px 10px;
+            color: var(--primary-navy);
+            background: linear-gradient(var(--bg-overlay), var(--bg-overlay)), 
+                        url('https://images.unsplash.com/photo-1541339907198-e08759dfc3ef?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-attachment: fixed;
+        }
+
+        .home-btn {
+            position: fixed; top: 20px; left: 20px; background: white; color: var(--primary-navy);
+            padding: 10px 15px; border-radius: 8px; text-decoration: none; display: flex;
+            align-items: center; gap: 8px; font-weight: 600; font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: all 0.2s ease;
+            border: 1px solid var(--border-color); z-index: 1000;
+        }
+
+        .home-btn:hover { background: var(--primary-navy); color: white; transform: translateY(-2px); }
+
+        .report-card {
+            max-width: 1100px; margin: auto; background: white; padding: 30px;
+            border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--accent-blue);
+        }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            border-bottom: 2px solid var(--border-color); padding-bottom: 20px; margin-bottom: 25px;
+        }
+
+        .school-info h1 { margin: 0; font-size: 22px; color: var(--accent-blue); }
+        .school-info p { margin: 3px 0; color: #64748b; font-size: 13px; }
+
+        .period-select {
+            margin-top: 10px; padding: 6px 10px; border-radius: 6px;
+            border: 1px solid var(--border-color); background: #f8fafc;
+            font-weight: 600; font-size: 12px; cursor: pointer;
+        }
+
+        .student-meta {
+            display: grid; 
+            grid-template-columns: 2fr 1fr 1fr 1fr 1.2fr; 
+            gap: 15px;
+            background: #f8fafc; padding: 15px; border-radius: 10px; margin-bottom: 25px;
+        }
+
+        .meta-item label { display: block; font-size: 9px; text-transform: uppercase; color: #94a3b8; font-weight: bold; margin-bottom: 2px; }
+        .meta-item span { font-weight: 700; font-size: 13px; color: var(--primary-navy); }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 25px; table-layout: fixed; }
+        th { 
+            text-align: center; padding: 10px 4px; background: #f1f5f9; 
+            color: #475569; font-size: 10px; text-transform: uppercase;
+            border: 1px solid var(--border-color);
+        }
+        th:first-child { text-align: left; width: 180px; padding-left: 10px; }
+        
+        td { 
+            padding: 10px 4px; border: 1px solid var(--border-color); 
+            font-size: 12px; text-align: center; 
+        }
+        td:first-child { text-align: left; font-weight: 600; padding-left: 10px; }
+
+        /* Footer Averages Styling */
+        tfoot td {
+            background: #f8fafc;
+            font-weight: 800;
+            color: var(--primary-navy);
+            border-top: 2px solid var(--primary-navy);
+        }
+
+        .avg-col { background: #f1f5f9; font-weight: 800; color: var(--accent-blue); }
+
+        .summary-box {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; background: var(--primary-navy); color: white; border-radius: 10px;
+        }
+
+        .gpa-value { font-size: 28px; font-weight: 800; color: #fbbf24; }
+
+        .action-footer { display: flex; justify-content: center; gap: 15px; margin-top: 25px; }
+
+        .print-btn, .email-btn {
+            display: flex; align-items: center; gap: 8px; padding: 10px 20px;
+            border-radius: 8px; font-weight: 600; cursor: pointer; border: none;
+            color: white; font-size: 13px;
+        }
+        .print-btn { background: var(--accent-blue); }
+        .email-btn { background: var(--success-green); }
+
+        @media print { 
+            .action-footer, .home-btn, .period-select { display: none !important; } 
+            body { background: white; padding: 0; } 
+            .report-card { box-shadow: none; border: 1px solid #eee; width: 100%; max-width: 100%; } 
+        }
+    </style>
+</head>
+<body>
+
+<a href="index.html" class="home-btn">
+    <i data-lucide="home" style="width: 16px;"></i>
+    <span>Home</span>
+</a>
+
+<div class="report-card">
+    <div class="header">
+        <div class="school-info">
+            <h1>Bible Way Mission Academy</h1>
+            <p>123 Education Lane, Academic District</p>
+            <p id="reportTerm" style="font-weight: bold; color: var(--accent-blue);">Term: 1st Period Progress Report</p>
+            
+            <select id="periodSelector" class="period-select">
+                <option value="1st Period">1st Period</option>
+                <option value="2nd Period">2nd Period</option>
+                <option value="3rd Period">3rd Period</option>
+                <option value="1st Semester Final">1st Semester Final</option>
+                <option value="4th Period">4th Period</option>
+                <option value="5th Period">5th Period</option>
+                <option value="6th Period">6th Period</option>
+                <option value="2nd Semester Final">2nd Semester Final</option>
+            </select>
+        </div>
+        <div><i data-lucide="graduation-cap" style="width: 40px; height: 40px; color: var(--accent-blue);"></i></div>
+    </div>
+
+    <div class="student-meta">
+        <div class="meta-item">
+            <label>Student Name</label>
+            <span id="display-name">---</span>
+        </div>
+        <div class="meta-item">
+            <label>Student ID</label>
+            <span id="display-id">---</span>
+        </div>
+        <div class="meta-item">
+            <label>Grade Level</label>
+            <span id="display-grade">---</span>
+        </div>
+        <div class="meta-item">
+            <label>Division</label>
+            <span id="display-division">---</span>
+        </div>
+        <div class="meta-item">
+            <label>Date Issued</label>
+            <span id="display-date">---</span>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Subject Description</th>
+                <th>1st</th>
+                <th>2nd</th>
+                <th>3rd</th>
+                <th>Exam</th>
+                <th>4th</th>
+                <th>5th</th>
+                <th>6th</th>
+                <th>Exam</th>
+                <th class="avg-col">Yearly Avg</th>
+            </tr>
+        </thead>
+        <tbody id="gradeTableBody"></tbody>
+        <tfoot id="gradeTableFooter">
+            </tfoot>
+    </table>
+
+    <div class="summary-box">
+        <div>
+            <div style="font-size: 11px; opacity: 0.8;">Cumulative Yearly Average</div>
+            <div class="gpa-value" id="display-avg">0.0%</div>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 11px; opacity: 0.8;">Final Status</div>
+            <div id="display-status" style="font-size: 16px; font-weight: 700;">PENDING</div>
+        </div>
+    </div>
+
+    <div class="action-footer">
+        <button class="print-btn" onclick="window.print()">
+            <i data-lucide="printer" style="width: 16px;"></i> Print Report
+        </button>
+        <button class="email-btn" onclick="sendEmail()">
+            <i data-lucide="mail" style="width: 16px;"></i> Send to Email
+        </button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        lucide.createIcons();
+        loadStudentReport();
+
+        const selector = document.getElementById('periodSelector');
+        selector.addEventListener('change', function() {
+            document.getElementById('reportTerm').innerText = "Term: " + this.value + " Progress Report";
+        });
+    });
+
+    function loadStudentReport() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const studentId = urlParams.get('id');
+        
+        if (!studentId) return;
+
+        const students = JSON.parse(localStorage.getItem('students')) || [];
+        const student = students.find(s => s.id === studentId);
+
+        if (!student) return;
+
+        document.getElementById('display-name').innerText = student.fullName;
+        document.getElementById('display-id').innerText = student.id;
+        document.getElementById('display-grade').innerText = student.grade;
+        document.getElementById('display-division').innerText = student.division || "N/A";
+        document.getElementById('display-date').innerText = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        const tableBody = document.getElementById('gradeTableBody');
+        const tableFooter = document.getElementById('gradeTableFooter');
+        const record = student.academicRecord || {};
+        const subjects = Object.keys(record);
+        
+        if (subjects.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:30px;">No grades recorded.</td></tr>';
+            return;
+        }
+
+        // Accumulators for Period Averages
+        let totals = { p1: 0, p2: 0, p3: 0, ex1: 0, p4: 0, p5: 0, p6: 0, ex2: 0, yearly: 0 };
+        let cumulativeTotalAvg = 0;
+
+        tableBody.innerHTML = "";
+        subjects.forEach(subject => {
+            const scores = record[subject] || {};
+            
+            const p1 = parseFloat(scores.p1) || 0;
+            const p2 = parseFloat(scores.p2) || 0;
+            const p3 = parseFloat(scores.p3) || 0;
+            const ex1 = parseFloat(scores.ex1) || 0;
+            const p4 = parseFloat(scores.p4) || 0;
+            const p5 = parseFloat(scores.p5) || 0;
+            const p6 = parseFloat(scores.p6) || 0;
+            const ex2 = parseFloat(scores.ex2) || 0;
+
+            const rowAvg = ((p1 + p2 + p3 + ex1 + p4 + p5 + p6 + ex2) / 8).toFixed(1);
+            
+            // Add to vertical totals
+            totals.p1 += p1; totals.p2 += p2; totals.p3 += p3; totals.ex1 += ex1;
+            totals.p4 += p4; totals.p5 += p5; totals.p6 += p6; totals.ex2 += ex2;
+            totals.yearly += parseFloat(rowAvg);
+
+            tableBody.innerHTML += `
+                <tr>
+                    <td>${subject}</td>
+                    <td>${p1 || '—'}</td>
+                    <td>${p2 || '—'}</td>
+                    <td>${p3 || '—'}</td>
+                    <td>${ex1 || '—'}</td>
+                    <td>${p4 || '—'}</td>
+                    <td>${p5 || '—'}</td>
+                    <td>${p6 || '—'}</td>
+                    <td>${ex2 || '—'}</td>
+                    <td class="avg-col">${rowAvg}%</td>
+                </tr>
+            `;
+        });
+
+        // Calculate Vertical Averages
+        const count = subjects.length;
+        const avgP1 = (totals.p1 / count).toFixed(1);
+        const avgP2 = (totals.p2 / count).toFixed(1);
+        const avgP3 = (totals.p3 / count).toFixed(1);
+        const avgEx1 = (totals.ex1 / count).toFixed(1);
+        const avgP4 = (totals.p4 / count).toFixed(1);
+        const avgP5 = (totals.p5 / count).toFixed(1);
+        const avgP6 = (totals.p6 / count).toFixed(1);
+        const avgEx2 = (totals.ex2 / count).toFixed(1);
+        const finalYearly = (totals.yearly / count).toFixed(1);
+
+        // Inject Footer
+        tableFooter.innerHTML = `
+            <tr>
+                <td>PERIOD AVERAGES</td>
+                <td>${avgP1}%</td>
+                <td>${avgP2}%</td>
+                <td>${avgP3}%</td>
+                <td>${avgEx1}%</td>
+                <td>${avgP4}%</td>
+                <td>${avgP5}%</td>
+                <td>${avgP6}%</td>
+                <td>${avgEx2}%</td>
+                <td class="avg-col">${finalYearly}%</td>
+            </tr>
+        `;
+
+        document.getElementById('display-avg').innerText = finalYearly + "%";
+        
+        const statusEl = document.getElementById('display-status');
+        if (finalYearly >= 70) {
+            statusEl.innerText = "PROMOTED";
+            statusEl.style.color = "#4ade80";
+        } else {
+            statusEl.innerText = "RETAINED";
+            statusEl.style.color = "#f87171";
+        }
+    }
+
+    function sendEmail() {
+        const name = document.getElementById('display-name').innerText;
+        const avg = document.getElementById('display-avg').innerText;
+        const subject = encodeURIComponent(`Full Academic Report: ${name}`);
+        const body = encodeURIComponent(`The yearly average for ${name} is ${avg}. Attached is the full period-by-period breakdown.`);
+        window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+</script>
+
+</body>
+</html>

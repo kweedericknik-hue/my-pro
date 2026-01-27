@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration Form | Bible Way Mission</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; line-height: 1.6; padding: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        
+        h2 { color: #1e40af; border-bottom: 3px solid #1e40af; padding-bottom: 10px; margin-top: 0; }
+        h3 { background: #f8fafc; padding: 10px; border-left: 4px solid #3498db; color: #475569; margin-top: 30px; font-size: 1.1em; }
+        
+        .form-group { margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 20px; }
+        .field { flex: 1; min-width: 250px; display: flex; flex-direction: column; }
+        
+        label { font-weight: 600; margin-bottom: 8px; font-size: 0.85em; text-transform: uppercase; color: #64748b; }
+        input, select, textarea { padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; transition: 0.3s; }
+        input:focus, select:focus, textarea:focus { border-color: #1e40af; outline: none; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1); }
+        
+        .header-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; background: #0f172a; padding: 20px; border-radius: 8px; color: white; }
+        .id-display { background: #1e293b; padding: 8px 15px; border-radius: 4px; font-family: monospace; font-size: 1.2em; border: 1px solid #334155; }
+        
+        .photo-preview-container { text-align: center; }
+        #photo_preview { width: 130px; height: 130px; border: 3px solid white; border-radius: 8px; object-fit: cover; display: block; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .placeholder-box { width: 130px; height: 130px; background: #334155; color: #94a3b8; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 0.8em; border: 2px dashed #475569; }
+
+        .button-group { display: flex; gap: 15px; margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; }
+        button { flex: 1; padding: 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; color: white; transition: 0.3s; font-weight: bold; text-transform: uppercase; }
+        .btn-submit { background-color: #10b981; }
+        .btn-submit:hover { background-color: #059669; }
+        .btn-back { background-color: #64748b; }
+        .btn-close { background-color: #ef4444; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <div>
+            <h2 style="color: white; border: none; margin: 0;">Student Admission</h2>
+            <div style="margin-top: 10px;">ID: <span id="display_id" class="id-display">Generating...</span></div>
+        </div>
+        <div class="photo-preview-container">
+            <img id="photo_preview" src="#" alt="Preview" style="display: none;">
+            <div id="photo_placeholder" class="placeholder-box">No Photo Selected</div>
+        </div>
+    </div>
+
+    <form id="registrationForm">
+        <input type="hidden" id="student_id">
+
+        <h3>1. Identity & Profile</h3>
+        <div class="form-group">
+            <div class="field">
+                <label>Student Photo</label>
+                <input type="file" id="student_photo" accept="image/*" required onchange="previewFile()">
+            </div>
+            <div class="field">
+                <label>Student Type</label>
+                <select id="student_type" required>
+                    <option value="">-- Select Status --</option>
+                    <option value="New Student">New Student</option>
+                    <option value="Old Student">Old Student</option>
+                    <option value="Transfer Student">Transfer Student</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Gender</label>
+                <select id="gender" required>
+                    <option value="">-- Select --</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="field"><label>First Name</label><input type="text" id="first_name" required></div>
+            <div class="field"><label>Middle Name</label><input type="text" id="middle_name"></div>
+            <div class="field"><label>Last Name</label><input type="text" id="last_name" required></div>
+        </div>
+
+        <div class="form-group">
+            <div class="field"><label>Date of Birth</label><input type="date" id="dob" required></div>
+            <div class="field"><label>Place of Birth</label><input type="text" id="pob" required></div>
+        </div>
+
+        <h3>2. Contact & Address</h3>
+        <div class="form-group">
+            <div class="field"><label>Student Mobile (Optional)</label><input type="tel" id="student_contact"></div>
+            <div class="field"><label>Student Email</label><input type="email" id="student_email"></div>
+        </div>
+        <div class="field">
+            <label>Present Home Address</label>
+            <textarea id="present_address" rows="2" placeholder="Street, Community, City" required></textarea>
+        </div>
+
+        <h3>3. Academic History</h3>
+        <div class="form-group">
+            <div class="field"><label>Last School Attended</label><input type="text" id="last_school" required></div>
+            <div class="field">
+                <label>Last Grade Completed</label>
+                <select id="last_grade_completed" required>
+                     <option value="">-- Select --</option>
+                    <option value="Grade Kindergarten">Grade Kindergarten</option>
+                    <option value="ABC ">ABC </option>
+                    <option value="K-I">K-I</option>
+                    <option value="K-II">K-II</option>
+                    <option value="Grade 1">Grade 1</option>
+                    <option value="Grade 2">Grade 2</option>
+                    <option value="Grade 3">Grade 3</option>
+                    <option value="Grade 4">Grade 4</option>
+                    <option value="Grade 5">Grade 5</option>
+                    <option value="Grade 6">Grade 6</option>
+                    <option value="Grade 7">Grade 7</option>
+                    <option value="Grade 8">Grade 8</option>
+                    <option value="Grade 9">Grade 9</option>
+                    <option value="Grade 10">Grade 10</option>
+                    <option value="Grade 11">Grade 11</option>
+                    <option value="Grade 12">Grade 12</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="field">
+                <label>Applying For Grade</label>
+                <select id="promoted_to" required>
+                    <option value="">-- Select --</option>
+                    <option value="Grade Kindergarten">Grade Kindergarten</option>
+                    <option value="ABC ">ABC </option>
+                    <option value="K-I">K-I</option>
+                    <option value="K-II">K-II</option>
+                    <option value="Grade 1">Grade 1</option>
+                    <option value="Grade 2">Grade 2</option>
+                    <option value="Grade 3">Grade 3</option>
+                    <option value="Grade 4">Grade 4</option>
+                    <option value="Grade 5">Grade 5</option>
+                    <option value="Grade 6">Grade 6</option>
+                    <option value="Grade 7">Grade 7</option>
+                    <option value="Grade 8">Grade 8</option>
+                    <option value="Grade 9">Grade 9</option>
+                    <option value="Grade 10">Grade 10</option>
+                    <option value="Grade 11">Grade 11</option>
+                    <option value="Grade 12">Grade 12</option>
+                </select>
+            </div>
+            <div class="field"><label>Reason for Leaving Previous School</label><input type="text" id="reason_leaving"></div>
+        </div>
+
+        <h3>4. Parent / Guardian Information</h3>
+        <div class="form-group">
+            <div class="field">
+                <label>Parent/Guardian Type</label>
+                <select id="guardian_type" required>
+                    <option value="">-- Select Relationship --</option>
+                    <option value="Mother">Mother</option>
+                    <option value="Father">Father</option>
+                    <option value="Grandparent">Grandparent</option>
+                    <option value="Aunt">Aunt</option>
+                    <option value="Uncle">Uncle</option>
+                    <option value="Sibling">Sibling</option>
+                    <option value="Other">Other Legal Guardian</option>
+                </select>
+            </div>
+            <div class="field"><label>Full Name of Parent/Guardian</label><input type="text" id="guardian_name" required></div>
+        </div>
+        <div class="form-group">
+            <div class="field"><label>Emergency Contact Number</label><input type="tel" id="guardian_contact" required></div>
+            <div class="field"><label>Occupation</label><input type="text" id="guardian_job"></div>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn-submit">Save & Register Student</button>
+            <button type="button" class="btn-back" onclick="history.back()">Back</button>
+            <button type="button" class="btn-close" onclick="window.location.href='index.html'">Cancel</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    let capturedPhoto = "";
+
+    window.onload = function() {
+        const students = JSON.parse(localStorage.getItem('students')) || [];
+        const serial = (students.length + 1).toString().padStart(3, '0');
+        const studentID = `SID-BWS20-${serial}`;
+        document.getElementById('display_id').innerText = studentID;
+        document.getElementById('student_id').value = studentID;
+    };
+
+    function previewFile() {
+        const preview = document.getElementById('photo_preview');
+        const placeholder = document.getElementById('photo_placeholder');
+        const file = document.getElementById('student_photo').files[0];
+        const reader = new FileReader();
+
+        reader.onloadend = function () {
+            preview.src = reader.result;
+            capturedPhoto = reader.result; 
+            preview.style.display = "block";
+            placeholder.style.display = "none";
+        }
+        if (file) { reader.readAsDataURL(file); }
+    }
+
+    document.getElementById('registrationForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const fname = document.getElementById('first_name').value;
+        const mname = document.getElementById('middle_name').value;
+        const lname = document.getElementById('last_name').value;
+        const combinedName = `${fname} ${mname} ${lname}`.replace(/\s+/g, ' ').trim();
+
+        const studentData = {
+            id: document.getElementById('student_id').value,
+            photo: capturedPhoto,
+            fullName: combinedName,
+            studentType: document.getElementById('student_type').value, // SAVING NEW FIELD
+            gender: document.getElementById('gender').value,
+            dob: document.getElementById('dob').value,
+            pob: document.getElementById('pob').value,
+            contact: document.getElementById('student_contact').value,
+            email: document.getElementById('student_email').value,
+            address: document.getElementById('present_address').value,
+            school: document.getElementById('last_school').value,
+            lastGrade: document.getElementById('last_grade_completed').value,
+            grade: document.getElementById('promoted_to').value,
+            reason: document.getElementById('reason_leaving').value,
+            guardianType: document.getElementById('guardian_type').value, // SAVING NEW FIELD
+            guardian: document.getElementById('guardian_name').value,
+            guardianContact: document.getElementById('guardian_contact').value,
+            guardianJob: document.getElementById('guardian_job').value,
+            regDate: new Date().toLocaleDateString()
+        };
+
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        students.push(studentData);
+        localStorage.setItem('students', JSON.stringify(students));
+
+        alert('Success! Student ' + combinedName + ' (' + studentData.studentType + ') has been registered.');
+        window.location.href = 'reginfo.html'; 
+    });
+</script>
+
+</body>
+</html>

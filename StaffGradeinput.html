@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registry | Bible Way Mission</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { 
+            --primary-blue: #1e40af; 
+            --accent-blue: #3498db; 
+            --view-blue: #2563eb;
+            --grade-indigo: #4f46e5;
+            --dashboard-navy: #0f172a; 
+            --locked-grey: #94a3b8;
+            --edit-orange: #f59e0b;
+        }
+        
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 25px; }
+        .header-title-area h1 { color: var(--primary-blue); margin: 0; font-size: 1.5rem; font-weight: 800; }
+        .live-clock { background: var(--dashboard-navy); color: #00ff88; padding: 6px 12px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; }
+        
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+
+        .search-container { margin-bottom: 20px; position: relative; }
+        .search-input { width: 100%; padding: 12px 40px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+
+        .table-wrapper { border-radius: 8px; border: 1px solid #e2e8f0; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th { background-color: #f8fafc; color: #64748b; text-align: left; padding: 15px; font-size: 0.75rem; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; }
+        
+        .avatar { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; }
+        .name-wrapper { display: flex; align-items: center; gap: 12px; }
+        .student-name-cell { color: var(--primary-blue); font-weight: 700; }
+        
+        .id-badge { background: #f1f5f9; padding: 4px 8px; border-radius: 4px; font-family: monospace; font-weight: 600; }
+
+        .action-cell { display: flex; gap: 8px; }
+        .action-btn { cursor: pointer; padding: 8px 12px; border-radius: 6px; border: 1px solid #e2e8f0; background: white; transition: 0.2s; display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; }
+        
+        .view-btn { color: var(--view-blue); border-color: var(--view-blue); }
+        .grade-btn { color: var(--grade-indigo); border-color: var(--grade-indigo); }
+        .master-unlock-btn { color: var(--edit-orange); border-color: var(--edit-orange); }
+        .btn-locked { color: var(--locked-grey); border-color: #e2e8f0; background: #f8fafc; cursor: not-allowed; }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+        .modal-content { background: white; margin: 5% auto; padding: 30px; width: 90%; max-width: 500px; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); }
+        
+        .period-selector { padding: 5px; border-radius: 4px; border: 1px solid #cbd5e1; font-weight: bold; color: var(--primary-blue); cursor: pointer; }
+
+        .btn { padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; border: none; transition: 0.3s; }
+        .btn-close { background: #e2e8f0; color: #1e293b; width: 100%; margin-top: 15px; }
+        .btn-dash { background: var(--dashboard-navy); color: white; text-decoration: none; font-size: 0.8rem; padding: 8px 15px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="header-title-area">
+            <h1>Student Registry</h1>
+            <div id="clock" class="live-clock">Loading...</div>
+        </div>
+        <div class="header-actions">
+            <a href="index.html" class="btn-dash">Home</a>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <i data-lucide="search" class="search-icon" style="width:16px"></i>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search students..." onkeyup="filterTable()">
+    </div>
+
+    <div class="table-wrapper">
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Student ID</th>
+                    <th>Grade Level</th>
+                    <th>
+                        <select id="periodSelect" class="period-selector" onchange="displayStudents()">
+                            <option value="score1">1st Period Score</option>
+                            <option value="score2">2nd Period Score</option>
+                            <option value="score3">3rd Period Score</option>
+                            <option value="score4">4th Period Score</option>
+                            <option value="score5">5th Period Score</option>
+                            <option value="score6">6th Period Score</option>
+                            <option value="score2">final Exam Score</option>
+                        </select>
+                    </th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="viewModal" class="modal">
+    <div class="modal-content">
+        <h2 style="margin-top:0; color: var(--primary-blue)">Student Details</h2>
+        <div id="viewContent"></div>
+        <button class="btn btn-close" onclick="closeModal('viewModal')">Close View</button>
+    </div>
+</div>
+
+<script>
+    window.onload = function() {
+        displayStudents();
+        lucide.createIcons();
+        setInterval(() => {
+            const clock = document.getElementById('clock');
+            if(clock) clock.innerText = new Date().toLocaleString();
+        }, 1000);
+    };
+
+    function getStudents() {
+        return JSON.parse(localStorage.getItem("students")) || [
+            {fullName: "John Doe", id: "BW-2024-001", grade: "10th Grade", score1: "", score2: "", submitted1: false, submitted2: false},
+            {fullName: "Sarah Jenkins", id: "BW-2024-002", grade: "12th Grade", score1: "", score2: "", submitted1: false, submitted2: false}
+        ];
+    }
+
+    function displayStudents() {
+        const tableBody = document.getElementById("tableBody");
+        const currentPeriod = document.getElementById("periodSelect").value;
+        const periodIndex = currentPeriod === "score1" ? "1" : "2";
+        let students = getStudents();
+        
+        tableBody.innerHTML = "";
+
+        students.forEach((student, index) => {
+            const photoUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(student.fullName)}&background=random`;
+            
+            // Dynamic data based on selected period
+            const scoreValue = student[currentPeriod];
+            const isLocked = student[`submitted${periodIndex}`] === true;
+            
+            const gradeBtnClass = isLocked ? "action-btn btn-locked" : "action-btn grade-btn";
+            const gradeIcon = isLocked ? "lock" : "plus-circle";
+            const gradeText = isLocked ? "Locked" : "Input Grade";
+
+            tableBody.innerHTML += `
+                <tr>
+                    <td>
+                        <div class="name-wrapper">
+                            <img src="${photoUrl}" class="avatar" alt="">
+                            <span class="student-name-cell">${student.fullName}</span>
+                        </div>
+                    </td>
+                    <td><span class="id-badge">${student.id || 'N/A'}</span></td>
+                    <td><b>${student.grade}</b></td>
+                    <td><span class="id-badge" style="${scoreValue ? 'background: #ecfdf5; color: #059669;' : ''}">${scoreValue || 'No Score'}</span></td>
+                    <td align="right">
+                        <div class="action-cell" style="justify-content: flex-end;">
+                            <button class="action-btn view-btn" onclick="openViewModal(${index})">
+                                <i data-lucide="eye" style="width:14px"></i>
+                            </button>
+                            
+                            <button class="action-btn master-unlock-btn" title="Unlock Individual" onclick="individualUnlock(${index})">
+                                <i data-lucide="unlock" style="width:14px"></i>
+                            </button>
+
+                            <button class="${gradeBtnClass}" onclick="submitGrade(${index})">
+                                <i data-lucide="${gradeIcon}" style="width:14px"></i> ${gradeText}
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+        });
+        lucide.createIcons();
+    }
+
+    function submitGrade(index) {
+        let students = getStudents();
+        const currentPeriod = document.getElementById("periodSelect").value;
+        const periodNum = currentPeriod === "score1" ? "1" : "2";
+        
+        if (students[index][`submitted${periodNum}`]) {
+            alert("Entry locked. Use the orange unlock button to allow changes.");
+            return;
+        }
+
+        const input = prompt(`Input ${periodNum === "1" ? "1st" : "2nd"} Period Score for ${students[index].fullName}:`, students[index][currentPeriod]);
+        if (input === null) return; 
+        const scoreValue = input.trim();
+        if (scoreValue === "" || isNaN(scoreValue)) {
+            alert("Please enter a valid number.");
+            return;
+        }
+
+        students[index][currentPeriod] = scoreValue;
+        students[index][`submitted${periodNum}`] = true;
+        
+        localStorage.setItem("students", JSON.stringify(students));
+        displayStudents();
+    }
+
+    function individualUnlock(index) {
+        let students = getStudents();
+        const currentPeriod = document.getElementById("periodSelect").value;
+        const periodNum = currentPeriod === "score1" ? "1" : "2";
+
+        if (confirm(`Unlock ${students[index].fullName} for ${periodNum === "1" ? "1st" : "2nd"} Period edit?`)) {
+            students[index][`submitted${periodNum}`] = false;
+            localStorage.setItem("students", JSON.stringify(students));
+            displayStudents();
+        }
+    }
+
+    function openViewModal(index) {
+        const students = getStudents();
+        const s = students[index];
+        const content = `
+            <div class="view-row"><span class="view-label">Full Name:</span> <span class="view-value">${s.fullName}</span></div>
+            <div class="view-row"><span class="view-label">Student ID:</span> <span class="view-value">${s.id}</span></div>
+            <div class="view-row"><span class="view-label">Grade Level:</span> <span class="view-value">${s.grade}</span></div>
+            <div class="view-row"><span class="view-label">1st Period Score:</span> <span class="view-value">${s.score1 || 'N/A'}</span></div>
+            <div class="view-row"><span class="view-label">2nd Period Score:</span> <span class="view-value">${s.score2 || 'N/A'}</span></div>
+        `;
+        document.getElementById("viewContent").innerHTML = content;
+        document.getElementById("viewModal").style.display = "block";
+    }
+
+    function filterTable() {
+        const input = document.getElementById("searchInput").value.toLowerCase();
+        const rows = document.getElementById("tableBody").getElementsByTagName("tr");
+        for (let row of rows) {
+            row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+        }
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+</script>
+
+</body>
+</html>

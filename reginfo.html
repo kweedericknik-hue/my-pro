@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Information Database | Bible Way Mission</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { 
+            --primary-blue: #1e40af; 
+            --accent-blue: #3498db; 
+            --light-gray: #f8fafc; 
+            --edit-orange: #f59e0b; 
+            --delete-red: #ef4444;
+            --dashboard-navy: #0f172a; 
+            --success-green: #10b981;
+        }
+        
+        body { font-family: 'Inter', 'Segoe UI', sans-serif; background-color: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 1400px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        
+        .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 25px; }
+        .header-title-area h1 { color: var(--primary-blue); margin: 0; font-size: 1.8rem; font-weight: 800; }
+        .live-clock { background: var(--dashboard-navy); color: #00ff88; padding: 6px 14px; border-radius: 6px; font-family: monospace; font-weight: bold; font-size: 0.95rem; margin-top: 8px; display: inline-block; }
+        
+        .search-container { margin-bottom: 20px; position: relative; max-width: 400px; }
+        .search-input { width: 100%; padding: 12px 15px 12px 40px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; outline: none; transition: 0.2s; }
+        .search-input:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2); }
+        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+
+        .table-wrapper { overflow-x: auto; border-radius: 8px; border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; background: white; }
+        th { background-color: #f8fafc; color: #64748b; text-align: left; padding: 15px; font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:hover { background-color: #f8fafc; }
+        
+        .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #e2e8f0; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .name-wrapper { display: flex; align-items: center; gap: 12px; }
+        .student-name-cell { color: var(--primary-blue); font-weight: 700; font-size: 1rem; }
+        
+        .id-badge { background: #f1f5f9; padding: 4px 8px; border-radius: 4px; font-family: monospace; font-weight: 600; color: #475569; }
+        .type-tag { padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; display: inline-block; }
+        .gender-tag { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .male { background: #dbeafe; color: #1e40af; }
+        .female { background: #fce7f3; color: #9d174d; }
+
+        .action-cell { display: flex; gap: 8px; }
+        .action-btn { cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; font-weight: 600; font-size: 0.7rem; transition: 0.2s; border: 1px solid transparent; padding: 6px 10px; border-radius: 6px; background: #f8fafc; }
+        .view-btn { color: var(--accent-blue); border-color: #dbeafe; }
+        .edit-btn { color: var(--edit-orange); border-color: #fef3c7; }
+        .delete-btn { color: var(--delete-red); border-color: #fee2e2; }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); }
+        .modal-content { background: white; margin: 2% auto; padding: 0; width: 90%; max-width: 800px; border-radius: 16px; position: relative; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
+        .modal-header { background: var(--primary-blue); color: white; padding: 20px 25px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+        .modal-body { padding: 30px; }
+        .close-btn { font-size: 24px; cursor: pointer; color: white; }
+        
+        .profile-card-header { display: flex; gap: 30px; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; }
+        .large-avatar { width: 120px; height: 120px; border-radius: 12px; object-fit: cover; border: 4px solid #f1f5f9; }
+        
+        .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .detail-item { background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #f1f5f9; }
+        .detail-label { display: block; font-size: 0.7rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 4px; }
+        .detail-value { font-size: 0.95rem; font-weight: 600; color: #1e293b; }
+
+        .edit-form label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #64748b; }
+        .edit-form input, .edit-form select { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+
+        .header-controls { display: flex; gap: 12px; }
+        .btn { padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.3s; display: flex; align-items: center; gap: 8px; border: none; color: white; text-decoration: none; }
+        .btn-dash { background: var(--dashboard-navy); }
+        .btn-add { background: var(--success-green); }
+        .btn-save { background: var(--primary-blue); }
+
+        @media print { .no-print { display: none; } .container { box-shadow: none; border: none; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="header-title-area">
+            <h1>Student Information Registry</h1>
+            <div id="clock" class="live-clock">Loading Time...</div>
+        </div>
+        <div class="no-print header-controls">
+            <a href="index.html" class="btn btn-dash"><i data-lucide="home" style="width:18px"></i> Home</a>
+            <button class="btn btn-add" onclick="location.href='registr.html'"><i data-lucide="user-plus" style="width:18px"></i> New Registration</button>
+        </div>
+    </div>
+
+    <div class="search-container no-print">
+        <i data-lucide="search" class="search-icon" style="width:18px"></i>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search name, ID, grade or student type..." onkeyup="filterTable()">
+    </div>
+
+    <div class="table-wrapper">
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th>Photo & Full Name</th>
+                    <th>Student ID</th>
+                    <th>Type</th>
+                    <th>Gender</th>
+                    <th>Grade</th>
+                    <th>Guardian</th>
+                    <th>Contact</th>
+                    <th class="no-print">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="profileModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 style="margin:0">Student Full Profile</h2>
+            <span class="close-btn" onclick="closeModal('profileModal')">&times;</span>
+        </div>
+        <div class="modal-body" id="profileContent"></div>
+        <div style="padding: 20px 30px; background: #f8fafc; display: flex; justify-content: flex-end;">
+            <button class="btn btn-dash" onclick="closeModal('profileModal')">Close View</button>
+        </div>
+    </div>
+</div>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header" style="background: var(--edit-orange);">
+            <h2 style="margin:0">Edit Entire Student Record</h2>
+            <span class="close-btn" onclick="closeModal('editModal')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="editForm" class="edit-form">
+                <input type="hidden" id="editIndex">
+                
+                <h3 style="color:var(--primary-blue); border-bottom:1px solid #eee; padding-bottom:5px;">Personal & Academic Information</h3>
+                <div class="detail-grid">
+                    <div>
+                        <label>Full Name</label>
+                        <input type="text" id="editName" required>
+                    </div>
+                    <div>
+                        <label>Student ID</label>
+                        <input type="text" id="editID" readonly style="background:#f1f5f9">
+                    </div>
+                    <div>
+                        <label>Student Type</label>
+                        <select id="editStudentType">
+                            <option value="New Student">New Student</option>
+                            <option value="Old Student">Old Student</option>
+                            <option value="Transfer Student">Transfer Student</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Applying Grade</label>
+                        <input type="text" id="editGrade" required>
+                    </div>
+                    <div>
+                        <label>Gender</label>
+                        <select id="editGender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Place of Birth</label>
+                        <input type="text" id="editPob">
+                    </div>
+                    <div>
+                        <label>Last School Attended</label>
+                        <input type="text" id="editSchool">
+                    </div>
+                    <div>
+                        <label>Last Grade Completed</label>
+                        <input type="text" id="editLastGrade">
+                    </div>
+                </div>
+
+                <h3 style="color:var(--primary-blue); border-bottom:1px solid #eee; padding-bottom:5px; margin-top:20px;">Contact & Guardian Details</h3>
+                <div class="detail-grid">
+                    <div>
+                        <label>Guardian Name</label>
+                        <input type="text" id="editGuardian" required>
+                    </div>
+                    <div>
+                        <label>Contact Number</label>
+                        <input type="text" id="editContact" required>
+                    </div>
+                    <div style="grid-column: span 2;">
+                        <label>Present Address</label>
+                        <input type="text" id="editAddress">
+                    </div>
+                    <div>
+                        <label>Registration Date</label>
+                        <input type="text" id="editRegDate">
+                    </div>
+                </div>
+
+                <div style="margin-top:25px; display:flex; gap:10px; justify-content:flex-end; padding-top:20px; border-top:1px solid #eee;">
+                    <button type="button" class="btn btn-dash" style="background:#64748b" onclick="closeModal('editModal')">Cancel Changes</button>
+                    <button type="submit" class="btn btn-save">Update Entire Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.onload = function() {
+        displayStudents();
+        lucide.createIcons();
+        startClock();
+    };
+
+    function startClock() {
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleString();
+        }, 1000);
+    }
+
+    function displayStudents() {
+        const tableBody = document.getElementById("tableBody");
+        const students = JSON.parse(localStorage.getItem("students")) || [];
+        tableBody.innerHTML = "";
+
+        students.forEach((student, index) => {
+            const genderClass = student.gender?.toLowerCase() === 'female' ? 'female' : 'male';
+            const photoUrl = student.photo || `https://ui-avatars.com/api/?name=${student.fullName}&background=random`;
+            
+            tableBody.innerHTML += `
+                <tr>
+                    <td>
+                        <div class="name-wrapper">
+                            <img src="${photoUrl}" class="avatar" alt="profile">
+                            <span class="student-name-cell">${student.fullName}</span>
+                        </div>
+                    </td>
+                    <td><span class="id-badge">${student.id || 'N/A'}</span></td>
+                    <td><span class="type-tag">${student.studentType || 'New Student'}</span></td>
+                    <td><span class="gender-tag ${genderClass}">${student.gender || 'Male'}</span></td>
+                    <td><b>${student.grade}</b></td>
+                    <td>${student.guardian}</td>
+                    <td>${student.contact}</td>
+                    <td class="no-print">
+                        <div class="action-cell">
+                            <button class="action-btn view-btn" title="View" onclick="viewFullProfile(${index})"><i data-lucide="eye" style="width:14px"></i></button>
+                            <button class="action-btn edit-btn" title="Edit" onclick="openEditModal(${index})"><i data-lucide="edit-3" style="width:14px"></i></button>
+                            <button class="action-btn delete-btn" title="Delete" onclick="deleteStudent(${index})"><i data-lucide="trash-2" style="width:14px"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+        });
+        lucide.createIcons();
+    }
+
+    function deleteStudent(index) {
+        let students = JSON.parse(localStorage.getItem("students"));
+        if (confirm(`Are you sure you want to delete ${students[index].fullName}?`)) {
+            students.splice(index, 1);
+            localStorage.setItem("students", JSON.stringify(students));
+            displayStudents();
+        }
+    }
+
+    function viewFullProfile(index) {
+        const students = JSON.parse(localStorage.getItem("students"));
+        const s = students[index];
+        const content = `
+            <div class="profile-card-header">
+                <img src="${s.photo || 'https://ui-avatars.com/api/?name='+s.fullName}" class="large-avatar">
+                <div>
+                    <h1 style="margin:0">${s.fullName}</h1>
+                    <p>ID: ${s.id || 'N/A'}</p>
+                </div>
+            </div>
+            <div class="detail-grid">
+                <div class="detail-item"><span class="detail-label">Type</span><div class="detail-value">${s.studentType}</div></div>
+                <div class="detail-item"><span class="detail-label">Grade</span><div class="detail-value">${s.grade}</div></div>
+                <div class="detail-item"><span class="detail-label">School</span><div class="detail-value">${s.school || 'N/A'}</div></div>
+                <div class="detail-item"><span class="detail-label">Guardian</span><div class="detail-value">${s.guardian}</div></div>
+                <div class="detail-item" style="grid-column:span 2"><span class="detail-label">Address</span><div class="detail-value">${s.address || 'N/A'}</div></div>
+            </div>`;
+        document.getElementById("profileContent").innerHTML = content;
+        document.getElementById("profileModal").style.display = "block";
+    }
+
+    // UPDATED: Now populates ALL fields
+    function openEditModal(index) {
+        const students = JSON.parse(localStorage.getItem("students"));
+        const s = students[index];
+
+        document.getElementById("editIndex").value = index;
+        document.getElementById("editName").value = s.fullName || "";
+        document.getElementById("editID").value = s.id || "";
+        document.getElementById("editStudentType").value = s.studentType || "New Student";
+        document.getElementById("editGender").value = s.gender || "Male";
+        document.getElementById("editGrade").value = s.grade || "";
+        document.getElementById("editGuardian").value = s.guardian || "";
+        document.getElementById("editContact").value = s.contact || "";
+        
+        // Populate additional fields
+        document.getElementById("editPob").value = s.pob || "";
+        document.getElementById("editSchool").value = s.school || "";
+        document.getElementById("editLastGrade").value = s.lastGrade || "";
+        document.getElementById("editAddress").value = s.address || "";
+        document.getElementById("editRegDate").value = s.regDate || "";
+
+        document.getElementById("editModal").style.display = "block";
+    }
+
+    document.getElementById("editForm").onsubmit = function(e) {
+        e.preventDefault();
+        const index = document.getElementById("editIndex").value;
+        let students = JSON.parse(localStorage.getItem("students"));
+
+        // Save ALL fields back to local storage
+        students[index].fullName = document.getElementById("editName").value;
+        students[index].studentType = document.getElementById("editStudentType").value;
+        students[index].gender = document.getElementById("editGender").value;
+        students[index].grade = document.getElementById("editGrade").value;
+        students[index].guardian = document.getElementById("editGuardian").value;
+        students[index].contact = document.getElementById("editContact").value;
+        students[index].pob = document.getElementById("editPob").value;
+        students[index].school = document.getElementById("editSchool").value;
+        students[index].lastGrade = document.getElementById("editLastGrade").value;
+        students[index].address = document.getElementById("editAddress").value;
+        students[index].regDate = document.getElementById("editRegDate").value;
+
+        localStorage.setItem("students", JSON.stringify(students));
+        closeModal('editModal');
+        displayStudents();
+        alert("Full record updated successfully!");
+    };
+
+    function filterTable() {
+        const input = document.getElementById("searchInput").value.toLowerCase();
+        const rows = document.getElementById("tableBody").getElementsByTagName("tr");
+        for (let row of rows) {
+            row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+        }
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+</script>
+
+</body>
+</html>
