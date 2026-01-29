@@ -106,7 +106,7 @@
                     <th>Grade</th>
                     <th>Guardian</th>
                     <th>Contact</th>
-                    <th class="no-print">Actions</th>
+                    <th>Division</th> <th class="no-print">Actions</th>
                 </tr>
             </thead>
             <tbody id="tableBody"></tbody>
@@ -160,6 +160,16 @@
                         <input type="text" id="editGrade" required>
                     </div>
                     <div>
+                        <label>Division</label>
+                        <select id="editDivision">
+                            <option value="Nursery">Nursery</option>
+                            <option value="Kindergarten">Kindergarten</option>
+                            <option value="Elementary">Elementary</option>
+                            <option value="Junior High">Junior High</option>
+                            <option value="Senior High">Senior High</option>
+                        </select>
+                    </div>
+                    <div>
                         <label>Gender</label>
                         <select id="editGender">
                             <option value="Male">Male</option>
@@ -173,10 +183,6 @@
                     <div>
                         <label>Last School Attended</label>
                         <input type="text" id="editSchool">
-                    </div>
-                    <div>
-                        <label>Last Grade Completed</label>
-                        <input type="text" id="editLastGrade">
                     </div>
                 </div>
 
@@ -193,10 +199,6 @@
                     <div style="grid-column: span 2;">
                         <label>Present Address</label>
                         <input type="text" id="editAddress">
-                    </div>
-                    <div>
-                        <label>Registration Date</label>
-                        <input type="text" id="editRegDate">
                     </div>
                 </div>
 
@@ -246,6 +248,7 @@
                     <td><b>${student.grade}</b></td>
                     <td>${student.guardian}</td>
                     <td>${student.contact}</td>
+                    <td style="text-align:center"><span class="id-badge" style="background:#e0f2fe; color:#0369a1"><b>${student.division || 'N/A'}</b></span></td>
                     <td class="no-print">
                         <div class="action-cell">
                             <button class="action-btn view-btn" title="View" onclick="viewFullProfile(${index})"><i data-lucide="eye" style="width:14px"></i></button>
@@ -280,7 +283,7 @@
             </div>
             <div class="detail-grid">
                 <div class="detail-item"><span class="detail-label">Type</span><div class="detail-value">${s.studentType}</div></div>
-                <div class="detail-item"><span class="detail-label">Grade</span><div class="detail-value">${s.grade}</div></div>
+                <div class="detail-item"><span class="detail-label">Grade & Division</span><div class="detail-value">${s.grade} - Div ${s.division || 'N/A'}</div></div>
                 <div class="detail-item"><span class="detail-label">School</span><div class="detail-value">${s.school || 'N/A'}</div></div>
                 <div class="detail-item"><span class="detail-label">Guardian</span><div class="detail-value">${s.guardian}</div></div>
                 <div class="detail-item" style="grid-column:span 2"><span class="detail-label">Address</span><div class="detail-value">${s.address || 'N/A'}</div></div>
@@ -289,7 +292,6 @@
         document.getElementById("profileModal").style.display = "block";
     }
 
-    // UPDATED: Now populates ALL fields
     function openEditModal(index) {
         const students = JSON.parse(localStorage.getItem("students"));
         const s = students[index];
@@ -300,15 +302,12 @@
         document.getElementById("editStudentType").value = s.studentType || "New Student";
         document.getElementById("editGender").value = s.gender || "Male";
         document.getElementById("editGrade").value = s.grade || "";
+        document.getElementById("editDivision").value = s.division || "";
         document.getElementById("editGuardian").value = s.guardian || "";
         document.getElementById("editContact").value = s.contact || "";
-        
-        // Populate additional fields
         document.getElementById("editPob").value = s.pob || "";
         document.getElementById("editSchool").value = s.school || "";
-        document.getElementById("editLastGrade").value = s.lastGrade || "";
         document.getElementById("editAddress").value = s.address || "";
-        document.getElementById("editRegDate").value = s.regDate || "";
 
         document.getElementById("editModal").style.display = "block";
     }
@@ -318,23 +317,21 @@
         const index = document.getElementById("editIndex").value;
         let students = JSON.parse(localStorage.getItem("students"));
 
-        // Save ALL fields back to local storage
         students[index].fullName = document.getElementById("editName").value;
         students[index].studentType = document.getElementById("editStudentType").value;
         students[index].gender = document.getElementById("editGender").value;
         students[index].grade = document.getElementById("editGrade").value;
+        students[index].division = document.getElementById("editDivision").value;
         students[index].guardian = document.getElementById("editGuardian").value;
         students[index].contact = document.getElementById("editContact").value;
         students[index].pob = document.getElementById("editPob").value;
         students[index].school = document.getElementById("editSchool").value;
-        students[index].lastGrade = document.getElementById("editLastGrade").value;
         students[index].address = document.getElementById("editAddress").value;
-        students[index].regDate = document.getElementById("editRegDate").value;
 
         localStorage.setItem("students", JSON.stringify(students));
         closeModal('editModal');
         displayStudents();
-        alert("Full record updated successfully!");
+        alert("Record updated successfully!");
     };
 
     function filterTable() {

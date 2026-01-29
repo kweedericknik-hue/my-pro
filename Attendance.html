@@ -23,20 +23,16 @@
         body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
         .container { max-width: 1400px; margin: auto; background: var(--card); padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
 
-        /* Header */
         .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 20px; margin-bottom: 25px; }
         .header h1 { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin: 0; }
         
-        /* Updated Back Button Style */
         .btn-back { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
         .btn-back:hover { color: var(--primary); }
 
-        /* Controls */
         .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid var(--border); }
         .control-group label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
         .control-group select, .control-group input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; outline: none; box-sizing: border-box; }
 
-        /* Table */
         .table-wrapper { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
         table { width: 100%; border-collapse: collapse; background: white; min-width: 1100px; }
         th { background: #f8fafc; color: var(--muted); text-align: left; padding: 12px; font-size: 11px; text-transform: uppercase; border-bottom: 2px solid var(--border); }
@@ -49,35 +45,28 @@
         .student-name { font-weight: 700; color: var(--primary); }
         .student-id { font-size: 11px; color: var(--muted); font-family: monospace; }
 
-        /* Action Icons */
         .action-cell { display: flex; gap: 8px; }
-        .btn-icon-only { background: #f1f5f9; color: var(--primary); border: 1px solid var(--border); padding: 6px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .btn-icon-only { background: #f1f5f9; color: var(--primary); border: 1px solid var(--border); padding: 6px; border-radius: 6px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
         .btn-icon-only:hover { background: var(--border); }
-        .btn-view-row:hover { color: var(--info); }
-        .btn-edit-row:hover { color: var(--warning); }
+        .btn-edit-icon { color: var(--warning); }
 
-        /* Footer */
         .action-footer { display: flex; gap: 12px; margin-top: 25px; padding-top: 20px; border-top: 2px solid var(--border); }
-        .btn-action { border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 8px; color: white; }
+        .btn-action { border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 8px; color: white; transition: 0.2s; text-decoration: none; }
         .btn-save { background: var(--primary); }
         .btn-submit { background: var(--success); }
+        .btn-cancel { background: var(--muted); }
 
-        /* Modal */
-        .modal-overlay { 
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-            background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; 
-        }
-        .modal-content { 
-            background: white; padding: 30px; border-radius: 12px; width: 500px; max-width: 90%; 
-            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); position: relative;
-        }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: white; padding: 30px; border-radius: 12px; width: 600px; max-width: 95%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); position: relative; }
         .modal-header { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; }
         .modal-header h2 { margin: 0; color: var(--primary); }
         .modal-close { position: absolute; top: 20px; right: 20px; cursor: pointer; color: var(--muted); }
-        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .info-item label { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
-        .info-item p { margin: 5px 0 0 0; font-weight: 600; }
-        .modal-footer { margin-top: 25px; display: flex; justify-content: flex-end; }
+        
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .info-item label { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+        .info-item p { margin: 0; font-weight: 600; padding: 8px 0; border-bottom: 1px dashed #eee; }
+        .info-item input, .info-item select { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px; }
+        .modal-footer { margin-top: 30px; display: flex; justify-content: flex-end; gap: 10px; }
 
         @media print { .no-print { display: none !important; } }
     </style>
@@ -87,8 +76,8 @@
 <div class="container">
     <div class="header">
         <div>
-            <a href="index.html" class="btn-back no-print"><i data-lucide="arrow-left"></i> Back to Home</a>
-            <h1>Students Attendance Log</h1>
+            <a href="sta.html" class="btn-back no-print"><i data-lucide="arrow-left"></i> Back to Dashboard</a>
+            <h1>Students Attendance & Grades</h1>
         </div>
         <div style="text-align: right;">
             <div id="currentDate" style="font-weight: 700; color: var(--muted);"></div>
@@ -121,7 +110,7 @@
 
         <div class="control-group">
             <label>Select Period</label>
-            <select id="periodSelect">
+            <select id="periodSelect" onchange="loadStudents()">
                 <option value="1">1st Period</option>
                 <option value="2">2nd Period</option>
                 <option value="3">3rd Period</option>
@@ -143,6 +132,7 @@
         <table id="attendanceTable">
             <thead>
                 <tr>
+                    <th style="width: 40px;">No.</th>
                     <th>Student Details</th>
                     <th>Status</th>
                     <th>Att (5)</th>
@@ -160,10 +150,10 @@
 
     <div class="action-footer no-print">
         <button class="btn-action btn-save" onclick="saveRecord()">
-            <i data-lucide="save"></i> Save Record
+            <i data-lucide="save"></i> Save Period Record
         </button>
         <button class="btn-action btn-submit" onclick="submitGrade()">
-            <i data-lucide="check-circle"></i> Submit Grade
+            <i data-lucide="check-circle"></i> Finalize Grades
         </button>
     </div>
 </div>
@@ -172,21 +162,18 @@
     <div class="modal-content">
         <div class="modal-close" onclick="closeModal()"><i data-lucide="x"></i></div>
         <div class="modal-header">
-            <h2 id="modalTitle">Student Information</h2>
+            <h2 id="modalTitle">Student Details</h2>
         </div>
-        <div class="info-grid" id="modalBody"></div>
-        <div class="modal-footer">
-            <button class="btn-action btn-save" onclick="closeModal()">Close</button>
-        </div>
+        <form id="editForm">
+            <input type="hidden" id="editIndex">
+            <div class="info-grid" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </form>
     </div>
 </div>
 
 <script>
-    // RECEIVE DATA: Look for data saved by sta.html in LocalStorage
-    const savedData = localStorage.getItem('bibleWayStudents');
-    
-    // If sta.html has saved data, use it. Otherwise, use these defaults.
-    const mockStudents = savedData ? JSON.parse(savedData) : [
+    let mockStudents = JSON.parse(localStorage.getItem('bibleWayStudents')) || [
         { id: "BW-001", fullName: "John Doe", grade: "3", gender: "Male", dob: "2015-05-12", parent: "Robert Doe", contact: "077-000-111" },
         { id: "BW-002", fullName: "Jane Smith", grade: "3", gender: "Female", dob: "2015-08-20", parent: "Alice Smith", contact: "088-111-222" },
         { id: "BW-003", fullName: "Samuel Jackson", grade: "4", gender: "Male", dob: "2014-03-15", parent: "Sam Jackson Sr.", contact: "077-555-999" },
@@ -205,9 +192,10 @@
 
         const filtered = selectedGrade === "All" ? mockStudents : mockStudents.filter(s => s.grade === selectedGrade);
 
-        filtered.forEach((student) => {
+        filtered.forEach((student, index) => {
             const row = `
                 <tr>
+                    <td>${index + 1}</td>
                     <td>
                         <div class="student-info">
                             <span class="student-name">${student.fullName}</span>
@@ -217,6 +205,7 @@
                     <td>
                         <select class="status-select">
                             <option value="present">Present</option>
+                            <option value="Late">Late</option>
                             <option value="absent">Absent</option>
                         </select>
                     </td>
@@ -228,11 +217,11 @@
                     <td><b class="total-score">0</b></td>
                     <td class="no-print">
                         <div class="action-cell">
-                            <button class="btn-icon-only btn-view-row" onclick="openStudentInfo('${student.id}', 'View')">
+                            <button class="btn-icon-only" onclick="openStudentModal('${student.id}', 'view')" title="View Full Data">
                                 <i data-lucide="eye" style="width:16px; height:16px;"></i>
                             </button>
-                            <button class="btn-icon-only btn-edit-row" onclick="openStudentInfo('${student.id}', 'Edit')">
-                                <i data-lucide="edit-2" style="width:16px; height:16px;"></i>
+                            <button class="btn-icon-only btn-edit-icon" onclick="openStudentModal('${student.id}', 'edit')" title="Edit Registration Data">
+                                <i data-lucide="edit-3" style="width:16px; height:16px;"></i>
                             </button>
                         </div>
                     </td>
@@ -244,29 +233,80 @@
         attachCalculations();
     }
 
-    function openStudentInfo(id, mode) {
-        const student = mockStudents.find(s => s.id === id);
+    function openStudentModal(id, mode) {
+        const studentIndex = mockStudents.findIndex(s => s.id === id);
+        const student = mockStudents[studentIndex];
         const modal = document.getElementById('studentModal');
         const body = document.getElementById('modalBody');
+        const footer = document.getElementById('modalFooter');
         const title = document.getElementById('modalTitle');
 
-        title.innerText = mode === 'Edit' ? `Edit: ${student.fullName}` : `Details: ${student.fullName}`;
+        document.getElementById('editIndex').value = studentIndex;
+        title.innerText = mode === 'view' ? `Viewing: ${student.fullName}` : `Editing: ${student.fullName}`;
+
+        if (mode === 'view') {
+            body.innerHTML = `
+                <div class="info-item"><label>Full Name</label><p>${student.fullName}</p></div>
+                <div class="info-item"><label>Student ID</label><p>${student.id}</p></div>
+                <div class="info-item"><label>Grade</label><p>Grade ${student.grade}</p></div>
+                <div class="info-item"><label>Gender</label><p>${student.gender}</p></div>
+                <div class="info-item"><label>Date of Birth</label><p>${student.dob}</p></div>
+                <div class="info-item"><label>Parent/Guardian</label><p>${student.parent}</p></div>
+                <div class="info-item"><label>Emergency Contact</label><p>${student.contact}</p></div>
+            `;
+            footer.innerHTML = `<button type="button" class="btn-action btn-save" onclick="closeModal()">Close</button>`;
+        } else {
+            body.innerHTML = `
+                <div class="info-item"><label>Full Name</label><input type="text" id="updName" value="${student.fullName}"></div>
+                <div class="info-item"><label>Student ID (Locked)</label><input type="text" value="${student.id}" disabled></div>
+                <div class="info-item">
+                    <label>Grade</label>
+                    <select id="updGrade">
+                        ${[1,2,3,4,5,6,7].map(g => `<option value="${g}" ${student.grade == g ? 'selected' : ''}>Grade ${g}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="info-item">
+                    <label>Gender</label>
+                    <select id="updGender">
+                        <option value="Male" ${student.gender === 'Male' ? 'selected' : ''}>Male</option>
+                        <option value="Female" ${student.gender === 'Female' ? 'selected' : ''}>Female</option>
+                    </select>
+                </div>
+                <div class="info-item"><label>Date of Birth</label><input type="date" id="updDob" value="${student.dob}"></div>
+                <div class="info-item"><label>Parent/Guardian</label><input type="text" id="updParent" value="${student.parent}"></div>
+                <div class="info-item"><label>Emergency Contact</label><input type="text" id="updContact" value="${student.contact}"></div>
+            `;
+            footer.innerHTML = `
+                <button type="button" class="btn-action btn-cancel" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn-action btn-submit">Update Record</button>
+            `;
+        }
         
-        body.innerHTML = `
-            <div class="info-item"><label>Full Name</label><p>${student.fullName}</p></div>
-            <div class="info-item"><label>Student ID</label><p>${student.id}</p></div>
-            <div class="info-item"><label>Grade</label><p>Grade ${student.grade}</p></div>
-            <div class="info-item"><label>Gender</label><p>${student.gender}</p></div>
-            <div class="info-item"><label>Date of Birth</label><p>${student.dob}</p></div>
-            <div class="info-item"><label>Parent/Guardian</label><p>${student.parent}</p></div>
-            <div class="info-item"><label>Emergency Contact</label><p>${student.contact}</p></div>
-        `;
         modal.style.display = 'flex';
+        lucide.createIcons();
     }
 
-    function closeModal() {
-        document.getElementById('studentModal').style.display = 'none';
-    }
+    document.getElementById('editForm').onsubmit = function(e) {
+        e.preventDefault();
+        const index = document.getElementById('editIndex').value;
+        
+        mockStudents[index] = {
+            ...mockStudents[index],
+            fullName: document.getElementById('updName').value,
+            grade: document.getElementById('updGrade').value,
+            gender: document.getElementById('updGender').value,
+            dob: document.getElementById('updDob').value,
+            parent: document.getElementById('updParent').value,
+            contact: document.getElementById('updContact').value
+        };
+
+        localStorage.setItem('bibleWayStudents', JSON.stringify(mockStudents));
+        alert("Registration record updated successfully!");
+        closeModal();
+        loadStudents();
+    };
+
+    function closeModal() { document.getElementById('studentModal').style.display = 'none'; }
 
     function attachCalculations() {
         document.querySelectorAll('#studentList tr').forEach(row => {
@@ -290,8 +330,17 @@
         });
     }
 
-    function saveRecord() { alert("Record saved successfully!"); }
-    function submitGrade() { confirm("Finalize and submit grades?") && alert("Grades submitted!"); }
+    function saveRecord() { 
+        alert("Attendance and Grades for this period saved locally!"); 
+    }
+    
+    // REDIRECTION LOGIC
+    function submitGrade() { 
+        if(confirm("Finalize these results for the master record? You will be returned to the dashboard.")) {
+            // This is where you connect back to the main page
+            window.location.href = "sta.html";
+        }
+    }
 
     window.onload = loadStudents;
 </script>

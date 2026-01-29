@@ -20,8 +20,8 @@ const DashboardApp = {
             const hour = now.getHours();
             
             // Update Greeting
-            greetingEl.textContent = hour < 12 ? "Good Morning 👋" : 
-                                     hour < 18 ? "Good Afternoon 👋" : 
+            greetingEl.textContent = hour < 12 ? "Good Morning " : 
+                                     hour < 18 ? "Good Afternoon " : 
                                      "Good Evening 👋";
             
             // Update Clock
